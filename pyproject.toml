@@ -1,0 +1,30 @@
+[build-system]
+requires = ["setuptools>=61"]
+build-backend = "setuptools.build_meta"
+
+[project]
+name = "shipment-cutoff-calculator"
+version = "0.1.0"
+description = "Track SI, gate, document and VGM cut-offs for a shipment, with ok/warning/overdue status."
+readme = "README.md"
+requires-python = ">=3.9"
+license = { text = "MIT" }
+authors = [{ name = "Adarsh Tiwari", email = "adarsh@bricsocean.com" }]
+keywords = ["logistics", "shipping", "cut-off", "freight-forwarding", "deadlines"]
+classifiers = [
+    "Programming Language :: Python :: 3",
+    "License :: OSI Approved :: MIT License",
+    "Topic :: Office/Business :: Scheduling",
+]
+
+[project.scripts]
+shipment-cutoffs = "shipment_cutoff_calculator.cli:main"
+
+[project.optional-dependencies]
+dev = ["pytest"]
+
+[tool.setuptools.packages.find]
+where = ["src"]
+
+[tool.pytest.ini_options]
+testpaths = ["tests"]
