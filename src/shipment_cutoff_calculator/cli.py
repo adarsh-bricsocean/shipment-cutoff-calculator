@@ -67,6 +67,7 @@ def main(argv: Optional[Sequence[str]] = None) -> int:
             "draft_bl_ceiling": (
                 schedule.draft_bl_ceiling.isoformat() if schedule.draft_bl_ceiling else None
             ),
+            "warnings": schedule.warnings(),
             "deadlines": [
                 {
                     "kind": item.deadline.kind.value,
@@ -88,6 +89,8 @@ def main(argv: Optional[Sequence[str]] = None) -> int:
         )
     if schedule.draft_bl_ceiling is not None:
         print(f"Draft B/L ceiling (= SI cut-off): {schedule.draft_bl_ceiling.isoformat()}")
+    for warning in schedule.warnings():
+        print(f"Warning: {warning}")
     return 0
 
 

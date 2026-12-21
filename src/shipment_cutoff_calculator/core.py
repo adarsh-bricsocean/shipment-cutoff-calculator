@@ -158,6 +158,34 @@ class ShipmentSchedule:
         """Latest moment the draft B/L can be placed: the SI cut-off."""
         return self.si_cutoff
 
+    def warnings(self) -> list[str]:
+        """Sanity-check the schedule for likely data-entry errors.
+
+        Carrier rules vary, so these are warnings to verify against the
+        booking confirmation, not hard errors. An empty list means no
+        inconsistency was found among the deadlines that are set.
+        """
+        found: list[str] = []
+        if self.gate_open and self.gate_closing and self.gate_closing <= self.gate_open:
+            found.append(
+                "Gate closing is not after gate open; check both datetimes "
+                "against the booking confirmation."
+            )
+        if self.vgm_cutoff and self.gate_closing and self.vgm_cutoff > self.gate_closing:
+            found.append(
+                "VGM cut-off is after gate closing; most terminals need the "
+                "verified gross mass before the container gates in, so "
+                "confirm the VGM deadline with the carrier."
+            )
+        if self.si_cutoff and self.gate_closing and self.si_cutoff > self.gate_closing:
+            found.append(
+                "SI cut-off is after gate closing; shipping instructions "
+                "are normally due before the container gates in, so "
+                "confirm the SI deadline (the draft B/L ceiling) with "
+                "the carrier."
+            )
+        return found
+
     def assess(self, now: Optional[datetime] = None) -> list[DeadlineAssessment]:
         return assess_deadlines(self.deadlines(), now=now)
 
