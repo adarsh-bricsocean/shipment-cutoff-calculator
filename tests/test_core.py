@@ -88,3 +88,30 @@ def test_sorted_deadlines_helper():
     a = Deadline(DeadlineKind.VGM_CUTOFF, NOW + timedelta(days=2))
     b = Deadline("si_cutoff", NOW + timedelta(days=1))
     assert sorted_deadlines([a, b]) == [b, a]
+
+
+def test_warnings_flag_inconsistent_schedule():
+    schedule = ShipmentSchedule(
+        gate_open=datetime(2026, 12, 24, 5, 0, tzinfo=IST),
+        gate_closing=datetime(2026, 12, 24, 5, 0, tzinfo=IST),
+        si_cutoff=datetime(2026, 12, 25, 9, 0, tzinfo=IST),
+        vgm_cutoff=datetime(2026, 12, 25, 10, 0, tzinfo=IST),
+    )
+    warnings = schedule.warnings()
+    assert len(warnings) == 3
+    assert any("Gate closing" in w for w in warnings)
+    assert any("VGM cut-off" in w for w in warnings)
+    assert any("SI cut-off" in w for w in warnings)
+
+
+def test_warnings_empty_for_consistent_or_partial_schedule():
+    consistent = ShipmentSchedule(
+        gate_open=datetime(2026, 12, 20, 5, 0, tzinfo=IST),
+        si_cutoff=datetime(2026, 12, 21, 9, 0, tzinfo=IST),
+        vgm_cutoff=datetime(2026, 12, 21, 10, 0, tzinfo=IST),
+        gate_closing=datetime(2026, 12, 24, 5, 0, tzinfo=IST),
+    )
+    assert consistent.warnings() == []
+    # Missing deadlines cannot be inconsistent with anything.
+    assert ShipmentSchedule(si_cutoff=NOW).warnings() == []
+    assert ShipmentSchedule().warnings() == []

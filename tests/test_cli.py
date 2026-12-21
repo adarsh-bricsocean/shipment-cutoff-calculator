@@ -32,3 +32,16 @@ def test_cli_json(capsys):
 def test_cli_rejects_naive_and_empty(capsys):
     assert main(["--si", "2026-12-21T09:00:00"]) == 2
     assert main([]) == 2
+
+
+def test_cli_warns_on_inconsistent_schedule(capsys):
+    args = [
+        "--now", "2026-12-19T10:00:00+05:30",
+        "--gate-open", "2026-12-24T05:00:00+05:30",
+        "--gate-closing", "2026-12-23T05:00:00+05:30",
+    ]
+    assert main(args) == 0
+    assert "Warning: Gate closing" in capsys.readouterr().out
+    assert main(args + ["--json"]) == 0
+    payload = json.loads(capsys.readouterr().out)
+    assert len(payload["warnings"]) == 1
