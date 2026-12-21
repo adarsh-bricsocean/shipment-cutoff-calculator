@@ -32,6 +32,10 @@ with the carrier before treating it as the SI deadline.
   `warning_24h` (within 24 hours), `overdue`.
 - Deadlines returned sorted earliest first, with time remaining.
 - `draft_bl_ceiling` property: always the SI cut-off.
+- `warnings()` sanity checks flag likely data-entry errors, such as
+  gate closing before gate open or a VGM/SI cut-off after gate
+  closing (verify against the booking confirmation; carrier rules
+  vary).
 - Timezone-aware ISO-8601 parsing. Naive datetimes are rejected,
   because a cut-off without a timezone is ambiguous across ports.
 - CLI with human-readable table and JSON output.

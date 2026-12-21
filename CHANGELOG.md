@@ -5,6 +5,12 @@ The format is based on [Keep a Changelog](https://keepachangelog.com/en/1.1.0/).
 
 ## [Unreleased]
 
+### Added
+- `ShipmentSchedule.warnings()`: sanity checks that flag likely
+  data-entry errors (gate closing not after gate open, VGM or SI
+  cut-off after gate closing). Warnings are shown by the CLI table
+  output and included as `warnings` in the JSON output.
+
 ## [0.1.0] - 2026-12-19
 
 ### Added
